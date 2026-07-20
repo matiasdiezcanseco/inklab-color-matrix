@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Inklab
 
-## Getting Started
+A CMYK color lab for garment printing. Build printable color matrices, send them to your printer, then read off the patch that matches your target color on cloth — closing the gap between screen color and printed color.
 
-First, run the development server:
+## Why
+
+Screens and printers don't agree on color. A pink on screen can print as a desaturated pinkish patch on fabric, and there's no way to know in advance how much to compensate. **Inklab** turns that guess into a process: print a grid of candidate colors all at once, pick the one that matches, set it as the new base, and iterate with a finer step.
+
+## How it works
+
+1. Pick a **base CMYK** color (the starting guess).
+2. Pick a **channel** (C, M, Y, or K) for the **horizontal axis** and one for the **vertical axis**.
+3. Pick a **step** (can be negative) and a **count** for each axis.
+4. Inklab generates an N×M matrix of patches covering every combination.
+5. **Export a print-ready PNG** (300 DPI, exact millimeter sizing) and send it to your printer.
+6. After printing, **click the patch that matched best** to see its full color info and use **Set as base color** to start the next iteration.
+
+## Features
+
+- **CMYK-first matrix generation** — choose any channel for either axis with independent step and count.
+- **Print-ready PNG export** — 30×30 mm patches with a 1 mm gap at 300 DPI, including a row/column header strip so you can identify each patch on cloth.
+- **Live color readouts** — CMYK, RGB, HSV, and hex for any patch (hover or click).
+- **Copy-to-clipboard** for any color value.
+- **Substrate color picker** — preview patches on white, heather gray, black, or any cloth color.
+- **Bidirectional RGB ↔ CMYK base input** — use a native color picker or type CMYK values directly.
+- **Out-of-gamut clamping** — patches that exceed 0–100 are clamped and flagged.
+- **Local presets** — save and recall matrix configurations (stored in your browser, no account needed).
+- **100% client-side** — no server, no tracking, no auth. Your work never leaves your machine.
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org/) (App Router)
+- [React 19](https://react.dev/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS v4](https://tailwindcss.com/)
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build for production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm build
+pnpm start
+```
 
-## Learn More
+### Lint
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm lint
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## A note on color accuracy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+CMYK is device-dependent: every printer, ink set, and substrate behaves differently. Inklab uses a generic CMYK↔RGB conversion for the on-screen preview — the point of the tool is empirical tuning against *your* printed output, not soft-proofing against an ICC profile.
 
-## Deploy on Vercel
+## Project structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+  app/                  Next.js App Router (layout, page, global styles)
+  components/           UI: matrix view, controls, tooltip, presets, export
+  lib/                  Pure logic: color conversion, matrix builder, PNG export, storage
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+Private project.
